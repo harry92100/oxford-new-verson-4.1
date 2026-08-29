@@ -6,7 +6,7 @@ class encn_Oxford {
     }
 
     async displayName() {
-        return 'Oxford EN-EN Dictionary ver4.1 (Multi-POS & Verb-Form Support)';
+        return 'Oxford EN-EN Dictionary ver4.2 (Multi-POS & Verb-Form Support)';
     }
 
     setOptions(options) {
@@ -257,7 +257,7 @@ class encn_Oxford {
                 return false;
             };
 
-            // NÂNG CẤP EXTRACT EXAMPLES: Dùng innerHTML để bảo toàn định dạng Oxford (in đậm/in nghiêng của web gốc)
+           // NÂNG CẤP EXTRACT EXAMPLES: Dùng innerHTML và chặn tạo thẻ rỗng
             let extractExamples = (container) => {
                 let exampleLiEls = container.querySelectorAll('.examples > li, .examples li');
                 let exListHtml = '';
@@ -270,24 +270,28 @@ class encn_Oxford {
                         let exEl = li.querySelector('.x');
                         let exText = exEl ? highlightWord(exEl.innerHTML.trim()) : '';
 
-                        let fullExHtml = '';
-                        if (cfText && exText) {
-                            fullExHtml = `<strong class="cf-prefix">${cfText}</strong> <span class='eng_sent'>${exText}</span>`;
-                        } else if (cfText && !exText) {
-                            fullExHtml = `<strong class="cf-prefix">${cfText}</strong>`;
-                        } else {
-                            fullExHtml = `<span class='eng_sent'>${exText}</span>`;
-                        }
-
-                        if (fullExHtml) {
+                        // FIX: Chỉ khởi tạo HTML khi thực sự có chữ
+                        if (cfText || exText) {
+                            let fullExHtml = '';
+                            if (cfText && exText) {
+                                fullExHtml = `<strong class="cf-prefix">${cfText}</strong> <span class='eng_sent'>${exText}</span>`;
+                            } else if (cfText && !exText) {
+                                fullExHtml = `<strong class="cf-prefix">${cfText}</strong>`;
+                            } else {
+                                fullExHtml = `<span class='eng_sent'>${exText}</span>`;
+                            }
                             exListHtml += `<li class='sent'>${fullExHtml}</li>`;
                         }
                     });
                 } else {
                     let examples = Array.from(container.querySelectorAll('.examples .x'));
                     examples.forEach((ex) => {
-                        let exText = highlightWord(ex.innerHTML.trim());
-                        exListHtml += `<li class='sent'><span class='eng_sent'>${exText}</span></li>`;
+                        let rawText = ex.innerHTML.trim();
+                        // FIX: Kiểm tra rỗng trước khi bọc thẻ
+                        if (rawText) {
+                            let exText = highlightWord(rawText);
+                            exListHtml += `<li class='sent'><span class='eng_sent'>${exText}</span></li>`;
+                        }
                     });
                 }
                 return exListHtml;
